@@ -2,11 +2,11 @@ import {
     AfterViewInit,
     Component,
     ElementRef,
-    EventEmitter,
+    EventEmitter, input,
     Input,
     OnDestroy,
     OnInit,
-    Output, Renderer2,
+    Output, Renderer2, signal,
     ViewChild,
     ViewEncapsulation
 } from '@angular/core';
@@ -24,6 +24,7 @@ import { DndDropEvent } from 'ngx-drag-drop';
 import {MatTable, MatTableDataSource} from "@angular/material/table";
 import {DownloadFileDialogComponent} from "../dialogs";
 import {MatSort, Sort} from "@angular/material/sort";
+import {toObservable} from "@angular/core/rxjs-interop";
 
 @Component({
     selector: 'files-list-view',
@@ -31,6 +32,7 @@ import {MatSort, Sort} from "@angular/material/sort";
     styleUrls: ['./files-list-view.component.scss'],
     encapsulation: ViewEncapsulation.None,
     host: { class: 'ngx-fs-files-list-view-component'},
+    standalone: false,
 })
 export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit {
 
@@ -60,11 +62,9 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
     private _sortEnabled = true;
     private _enableSortTimerId: any;
 
-    private _dataSource: MatTableDataSource<FileStats>;
 
     public contextMenuPosition = { x: '0px', y: '0px' };
 
-    private _directoryContent: DirectoryContent;
     private _items: FileStats[];
 
     private _selectedFile: FileStats;
@@ -76,28 +76,18 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
     private _isSingleClick: Boolean = true;
     private _fileNameEdit: string = null;
 
+    readonly dataSource = signal<MatTableDataSource<FileStats>>(null) ;
+    readonly directoryContent = input<DirectoryContent>();
+    readonly directoryContentLoading = input<boolean>(false);
+
+
+    private _directoryContent$ = toObservable(this.directoryContent);
+
     @Input()
     path: string;
 
     @Output()
     pathChange = new EventEmitter<string>;
-
-    get directoryContent(): DirectoryContent {
-        return this._directoryContent;
-    }
-
-    @Input()
-    set directoryContent(content: DirectoryContent) {
-        this._directoryContent = content;
-        this.items = [];
-        setTimeout(() => {
-            this.items = content?.content;
-            this.setTableResize()
-        }, 100)
-    }
-
-    @Input()
-    directoryContentLoading: boolean;
 
     @Output()
     fileSystemAction = new EventEmitter<FileSystemAction>();
@@ -152,10 +142,6 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
     @Output()
     renameInProgressChange = new EventEmitter<FileStats>();
 
-    get dataSource(): MatTableDataSource<FileStats> {
-        return this._dataSource;
-    }
-
     get acceptDrop(): boolean {
         return this._acceptDrop;
     }
@@ -172,9 +158,9 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
         return this._sortEnabled && !this._resizeInProgress;
     }
 
-    set items(items: FileStats[]) {
-        this._items = this._sortContent(items, this._sort);
-        this._dataSource = new MatTableDataSource<FileStats>(this._items);
+    private set items(items: FileStats[]) {
+        this._items = items;
+        this._sortContent(this._sort);
     }
 
     constructor(private _dialog: MatDialog,
@@ -197,6 +183,16 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
                 this.selectedFile = event.fileStats;
             }
         });
+
+        this._directoryContent$.pipe(
+            takeUntil(this._destroy$),
+        ).subscribe(content => {
+            this.items = [];
+            setTimeout(() => {
+                this.items = content?.content;
+                this.setTableResize()
+            }, 100)
+        });
     }
 
     ngOnDestroy(): void {
@@ -206,7 +202,7 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
 
     ngAfterViewInit() {
         this._sort.sortChange.subscribe(() => {
-           this.items = this._directoryContent?.content;
+           this.items = this.directoryContent()?.content;
         });
     }
 
@@ -471,30 +467,38 @@ export class FilesListViewComponent implements OnInit, OnDestroy, AfterViewInit 
 
     pasteFile(): void {
         if (this.copyCutFileAction != null) {
-            this.copyCutFileActionChange.emit(new CopyCutFileAction({fileStats: this.directoryContent.stats, type: 'PASTE'}));
+            this.copyCutFileActionChange.emit(new CopyCutFileAction({fileStats: this.directoryContent().stats, type: 'PASTE'}));
         }
     }
 
-    private _sortContent(content: FileStats[], sort?: Sort): FileStats[] {
-        if (content == null) {
-            return [];
-        }
+    onSortChange(sort: Sort) {
+        this._sortContent(sort);
+    }
 
-        if (sort && sort.active && sort.direction) {
-            if (sort.active === 'name') {
-                return [...content].sort((a, b) => sort.direction === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
-            } else if (sort.active === 'lastModified') {
-                return [...content].sort((a, b) => sort.direction === 'asc' ? new Date(a.last_modified).getTime() - new Date(b.last_modified).getTime() : new Date(b.last_modified).getTime() - new Date(a.last_modified).getTime());
-            } else if (sort.active === 'size') {
-                return [...content].sort((a, b) => {
-                    const aSize = a.type === 'directory' ? 0 : a.size;
-                    const bSize = b.type === 'directory' ? 0 : b.size;
-                    return sort.direction === 'asc' ? aSize - bSize : bSize - aSize
-                });
+    private _sortContent(sort?: Sort): void {
+
+        let sortedItems: FileStats[] = [];
+
+        if (this._items != null) {
+            if (sort && sort.active && sort.direction) {
+                if (sort.active === 'name') {
+                    sortedItems = [...this._items].sort((a, b) => sort.direction === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+                } else if (sort.active === 'lastModified') {
+                    sortedItems = [...this._items].sort((a, b) => sort.direction === 'asc' ? new Date(a.last_modified).getTime() - new Date(b.last_modified).getTime() : new Date(b.last_modified).getTime() - new Date(a.last_modified).getTime());
+                } else if (sort.active === 'size') {
+                    sortedItems = [...this._items].sort((a, b) => {
+                        const aSize = a.type === 'directory' ? 0 : a.size;
+                        const bSize = b.type === 'directory' ? 0 : b.size;
+                        return sort.direction === 'asc' ? aSize - bSize : bSize - aSize
+                    });
+                } else {
+                    sortedItems = [...this._items];
+                }
             } else {
-                return [...content];
+                sortedItems = [...this._items];
             }
         }
-        return [...content];
+
+        this.dataSource.set(new MatTableDataSource<FileStats>(sortedItems));
     }
 }

@@ -9,6 +9,7 @@ import { DomSanitizer } from '@angular/platform-browser';
     selector: 'file-icon-view',
     templateUrl: './file-icon-view.component.html',
     styleUrls: ['./file-icon-view.component.scss'],
+    standalone: false,
 })
 export class FileIconViewComponent implements OnInit, OnDestroy {
 

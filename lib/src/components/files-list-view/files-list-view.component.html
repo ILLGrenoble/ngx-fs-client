@@ -6,17 +6,17 @@
      [dndAllowExternal]="true"
      (click)="onClick()"
 
-     [ngClass]="{'ngx-fs-files-list-view-drop-zone__drag-over': acceptDrop, 'ngx-fs-hidden': directoryContentLoading}"
+     [ngClass]="{'ngx-fs-files-list-view-drop-zone__drag-over': acceptDrop, 'ngx-fs-hidden': directoryContentLoading()}"
 >
 
     <div class="ngx-fs-files-list-view-container"
          (contextmenu)="openMenu($event, menuTrigger)"
          (click)="onClick()"
     >
-        <div *ngIf="directoryContentLoading" class="ngx-fs-files-list-view-loading">
+        <div *ngIf="directoryContentLoading()" class="ngx-fs-files-list-view-loading">
             <mat-spinner></mat-spinner>
         </div>
-        <table mat-table [dataSource]="dataSource" class="mat-elevation-z0" matSort [matSortDisabled]="!sortEnabled" [ngClass]="{'ngx-fs-hidden': directoryContentLoading}" (contentChanged)="setTableResize()">
+        <table mat-table [dataSource]="dataSource()" class="mat-elevation-z0" matSort [matSortDisabled]="!sortEnabled" (matSortChange)="onSortChange($event)" [ngClass]="{'ngx-fs-hidden': directoryContentLoading()}" (contentChanged)="setTableResize()">
             <ng-container matColumnDef="name">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="ngx-fs-files-list-view-table-header-cell-header">
                     <div class="ngx-fs-files-list-view-table-header-cell-inner">

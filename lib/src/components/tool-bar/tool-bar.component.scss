@@ -31,14 +31,17 @@
 }
 
 .mat-mdc-button {
-    font-size: 1.3em;
-    font-weight: 410;
+
+    --mat-button-text-label-text-weight: 400;
+    --mat-button-text-label-text-color: #444;
+    --mat-button-text-label-text-size: 1.2em;
     letter-spacing: normal;
 }
 
 .mat-mdc-button[disabled] {
-    font-weight: 410 !important;
-    color: #000 !important;
+    --mat-button-text-disabled-label-text-weight: 400;
+    --mat-button-text-disabled-label-text-size: 1.2em;
+    --mat-button-text-disabled-label-text-color: #444;
 }
 
 .mat-mdc-menu-item {

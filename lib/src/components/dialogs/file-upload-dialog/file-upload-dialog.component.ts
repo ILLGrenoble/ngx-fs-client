@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit, signal} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {FileStats, FileSystemAction, FileUpload, UploadData, UploadProgress} from "../../../models";
 import {
@@ -17,32 +17,21 @@ import {NgxFileSystemService} from "../../../services";
     selector: 'file-upload-dialog',
     templateUrl: './file-upload-dialog.component.html',
     styleUrls: ['./file-upload-dialog.component.scss'],
+    standalone: false,
 })
 export class FileUploadDialogComponent implements OnInit, OnDestroy {
 
     private readonly _files: FileList;
     private readonly _path: string;
     private _destroy$: Subject<boolean> = new Subject<boolean>();
-    private _completed: boolean = false;
-    private _cancelled: boolean = false;
     private _fileSystemService: NgxFileSystemService;
 
-    private _fileUploads: FileUpload[] = [];
+    readonly fileUploads = signal<FileUpload[]>([]);
+    readonly completed = signal<boolean>(false);
+    readonly cancelled = signal<boolean>(false);
 
     get path(): string {
         return this._path;
-    }
-
-    get fileUploads(): FileUpload[] {
-        return this._fileUploads;
-    }
-
-    get completed(): boolean {
-        return this._completed;
-    }
-
-    get cancelled(): boolean {
-        return this._cancelled;
     }
 
     constructor(public dialogRef: MatDialogRef<FileUploadDialogComponent>,
@@ -64,9 +53,9 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
                 uploadPath: this._path
             });
 
-            this._fileUploads.push(fileUpload);
             fileUploads.push(fileUpload)
         }
+        this.fileUploads.set(fileUploads);
 
         let currentUpload: UploadProgress = null;
         from(fileUploads).pipe(
@@ -81,7 +70,7 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
                     }),
                     concatMap(({fileUploadChunk, uploadData}) => {
                         const path = fileUploadChunk.uploadPath;
-                        if (fileUpload.error) {
+                        if (fileUpload.error()) {
                             return EMPTY;
                         }
 
@@ -90,7 +79,7 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
                                 if (uploadProgress.fileStats) {
                                     fileUploadChunk.progress = 100;
 
-                                    if (fileUpload.progress === 100) {
+                                    if (fileUpload.progress() === 100) {
                                         currentUpload = null;
                                         return of({fileUpload, fileStats: uploadProgress.fileStats})
 
@@ -104,8 +93,8 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
                                 }
                             }),
                             catchError(error => {
-                                fileUpload.progress = 100;
-                                fileUpload.error = error.statusText;
+                                fileUpload.progress.set(100);
+                                fileUpload.error.set(error.statusText);
                                 return EMPTY;
                             })
                         );
@@ -117,10 +106,10 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
 
         ).subscribe({
             next: ({fileUpload, fileStats}) => {
-                this._completed = this._fileUploads.find(fileUpload => fileUpload.progress !== 100) == null;
+                this.completed.set(this.fileUploads().find(fileUpload => fileUpload.progress() !== 100) == null);
             },
             complete: () => {
-                if (this._cancelled && currentUpload) {
+                if (this.cancelled() && currentUpload) {
                     this._fileSystemService.deleteFileOrFolder(currentUpload.fileStats).subscribe(_ => {})
                 }
             }
@@ -150,7 +139,7 @@ export class FileUploadDialogComponent implements OnInit, OnDestroy {
     }
 
     public onCancel(): void {
-        this._cancelled = true;
+        this.cancelled.set(true);
         this._destroy$.next(true);
     }
 }

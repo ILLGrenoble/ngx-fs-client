@@ -10,7 +10,7 @@
             "prefix": "lib",
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:ng-packagr",
+                    "builder": "@angular/build:ng-packagr",
                     "options": {
                         "project": "lib/ng-package.json"
                     },
@@ -25,7 +25,7 @@
                     "defaultConfiguration": "production"
                 },
                 "test": {
-                    "builder": "@angular-devkit/build-angular:karma",
+                    "builder": "@angular/build:karma",
                     "options": {
                         "tsConfig": "lib/tsconfig.spec.json",
                         "polyfills": [
@@ -48,25 +48,21 @@
             "prefix": "app",
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:browser",
+                    "builder": "@angular/build:application",
                     "options": {
-                        "outputPath": "dist/demo",
-                        "index": "demo/src/index.html",
-                        "main": "demo/src/main.ts",
-                        "polyfills": [
-                            "zone.js"
-                        ],
+                        "browser": "demo/src/main.ts",
                         "tsConfig": "demo/tsconfig.app.json",
                         "inlineStyleLanguage": "scss",
                         "assets": [
-                            "demo/src/favicon.ico",
-                            "demo/src/assets"
+                            {
+                                "glob": "**/*",
+                                "input": "demo/src/assets"
+                            }
                         ],
                         "styles": [
                             "@angular/material/prebuilt-themes/indigo-pink.css",
                             "demo/src/styles.scss"
-                        ],
-                        "scripts": []
+                        ]
                     },
                     "configurations": {
                         "production": {
@@ -85,41 +81,28 @@
                             "outputHashing": "all"
                         },
                         "development": {
-                            "buildOptimizer": false,
                             "optimization": false,
-                            "vendorChunk": true,
                             "extractLicenses": false,
-                            "sourceMap": true,
-                            "namedChunks": true
+                            "sourceMap": true
                         }
                     },
                     "defaultConfiguration": "production"
                 },
                 "serve": {
-                    "builder": "@angular-devkit/build-angular:dev-server",
+                    "builder": "@angular/build:dev-server",
                     "configurations": {
                         "production": {
-                            "browserTarget": "demo:build:production"
+                            "buildTarget": "demo:build:production"
                         },
                         "development": {
-                            "browserTarget": "demo:build:development"
+                            "buildTarget": "demo:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
                 },
-                "extract-i18n": {
-                    "builder": "@angular-devkit/build-angular:extract-i18n",
-                    "options": {
-                        "browserTarget": "demo:build"
-                    }
-                },
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
-                        "polyfills": [
-                            "zone.js",
-                            "zone.js/testing"
-                        ],
                         "tsConfig": "demo/tsconfig.spec.json",
                         "inlineStyleLanguage": "scss",
                         "assets": [

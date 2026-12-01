@@ -18,6 +18,7 @@ import {DownloadFileDialogComponent} from "../dialogs";
     styleUrls: ['./files-icon-view.component.scss'],
     encapsulation: ViewEncapsulation.None,
     host: { class: 'ngx-fs-files-icon-view-component'},
+    standalone: false,
 })
 export class FilesIconViewComponent implements OnInit, OnDestroy {
 

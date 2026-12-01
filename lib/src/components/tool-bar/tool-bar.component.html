@@ -10,9 +10,9 @@
         </button>
     </div>
     <div class="ngx-fs-tool-bar-folder-name">
-        <button mat-button [matMenuTriggerFor]="menu" [disabled]="pathMenuItems.length === 0">{{ basename }}</button>
+        <button mat-button [matMenuTriggerFor]="menu" [disabled]="pathMenuItems().length === 0">{{ basename }}</button>
         <mat-menu #menu="matMenu">
-            <button mat-menu-item *ngFor="let item of pathMenuItems" (click)="onPathMenuItemClick(item)">{{item.name}}</button>
+            <button mat-menu-item *ngFor="let item of pathMenuItems()" (click)="onPathMenuItemClick(item)">{{item.name}}</button>
         </mat-menu>
     </div>
     <div class="ngx-fs-tool-bar-view-type-button">

@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ViewEncapsulation} from '@angular/core';
+import {Component, EventEmitter, Input, Output, signal, ViewEncapsulation} from '@angular/core';
 import {CopyCutFileAction, FileStats, FileSystemAction, LinkedPath, ViewType} from '../../models';
 
 export interface PathMenuItem {
@@ -11,12 +11,14 @@ export interface PathMenuItem {
     templateUrl: './tool-bar.component.html',
     styleUrls: ['./tool-bar.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    standalone: false,
 })
 export class ToolBarComponent {
 
     private _linkedPath: LinkedPath;
     private _basename = '';
-    private _pathMenuItems: PathMenuItem[] = [];
+
+    readonly pathMenuItems = signal<PathMenuItem[]>([]);
 
     @Input()
     path: string;
@@ -34,7 +36,7 @@ export class ToolBarComponent {
         const path = linkedPath.name;
 
         let elementName: string;
-        this._pathMenuItems = [];
+        this.pathMenuItems.set([]);
 
         let pathElements = path.split('/');
         let basename = pathElements.pop();
@@ -42,13 +44,15 @@ export class ToolBarComponent {
             basename = 'Home';
 
         } else {
+            const pathMenuItems = [];
             do {
                 const elementPath = pathElements.join('/');
                 pathElements = elementPath.split('/');
                 elementName = pathElements.pop();
-                this._pathMenuItems.push({name: elementName == '' ? 'Home' : elementName, path: elementPath === '' ? '/' : elementPath});
+                pathMenuItems.push({name: elementName == '' ? 'Home' : elementName, path: elementPath === '' ? '/' : elementPath});
             } while (elementName !== '');
 
+            this.pathMenuItems.set(pathMenuItems);
         }
         this._basename = basename;
     }
@@ -86,10 +90,6 @@ export class ToolBarComponent {
 
     get basename(): string {
         return this._basename;
-    }
-
-    get pathMenuItems(): PathMenuItem[] {
-        return this._pathMenuItems;
     }
 
     onBackClick(): void {

@@ -5,7 +5,7 @@ import {
     OnInit,
     Input,
     Output,
-    ViewEncapsulation,
+    ViewEncapsulation, signal,
 } from '@angular/core';
 import {BehaviorSubject, concatMap, filter, from, of, Subject, switchMap, takeUntil, tap} from 'rxjs';
 import { NgxFileSystemService, NgxFileSystemServiceFactory } from '../services';
@@ -28,6 +28,7 @@ import { NgxFileSysContext } from '../ngx-file-sys.context';
     templateUrl: './ngx-file-manager.component.html',
     styleUrls: ['./ngx-file-manager.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    standalone: false,
 })
 export class NgxFileManagerComponent implements OnInit, OnDestroy {
 
@@ -38,13 +39,13 @@ export class NgxFileManagerComponent implements OnInit, OnDestroy {
     showParentFolder: boolean = false;
 
     @Output()
-    directoryContent: DirectoryContent = null;
+    directoryContent = signal<DirectoryContent>(null);
 
     @Output()
     fileSystemEvent$: EventEmitter<FileSystemEvent> = new EventEmitter<FileSystemEvent>();
 
     @Output()
-    directoryContentLoading = false;
+    directoryContentLoading = signal<boolean>(false);
 
     selectedFile: FileStats = null;
     renameInProgress: FileStats = null;
@@ -172,7 +173,7 @@ export class NgxFileManagerComponent implements OnInit, OnDestroy {
     private _reloadDirectory(): void {
         const path = this._linkedPath.name;
 
-        this.directoryContentLoading = true;
+        this.directoryContentLoading.set(true);
 
         this._fileSystemService.getDirectoryContent(path).pipe(
             takeUntil(this._destroy$),
@@ -183,8 +184,8 @@ export class NgxFileManagerComponent implements OnInit, OnDestroy {
                 }
 
                 content.content = this._sortDirectoryContent(content.content);
-                this.directoryContent = content;
-                this.directoryContentLoading = false;
+                this.directoryContent.set(content);
+                this.directoryContentLoading.set(false);
             },
             error: (error) => {
                 console.error(error);
@@ -292,7 +293,7 @@ export class NgxFileManagerComponent implements OnInit, OnDestroy {
     private _copyFile(sourcePath: string, sourceFileName: string, targetFolder: string): void {
         this._fileSystemService.copyFile(sourcePath, `${targetFolder}/${sourceFileName}`).subscribe({
             next: (newFileStats) => {
-                if (this.directoryContent.stats.path === targetFolder) {
+                if (this.directoryContent().stats.path === targetFolder) {
                     this._reloadDirectory();
                     this.fileSystemEvent$.emit(new FileSystemEvent({fileStats: newFileStats, type: 'COPIED'}));
                 }

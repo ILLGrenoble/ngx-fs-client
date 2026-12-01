@@ -1,3 +1,6 @@
+import {BehaviorSubject, Subject} from "rxjs";
+import {signal} from "@angular/core";
+
 export class FileUploadChunk {
     fileUpload: FileUpload;
     chunkIndex?: number;
@@ -30,8 +33,8 @@ export class FileUpload {
 
     file: File;
     uploadPath: string;
-    progress: number = 0;
-    error?: string;
+    progress = signal<number>(0);
+    error = signal<string>(null);
 
     constructor(data?: Partial<FileUpload>) {
         Object.assign(this, data);
@@ -61,13 +64,13 @@ export class FileUpload {
     onChunkProgress(chunkIndex: number, chunkCount: number, chunkProgress: number) {
         if (chunkIndex != null) {
             if (chunkIndex === chunkCount && chunkProgress === 100) {
-                this.progress = 100;
+                this.progress.set(100);
             } else {
                 const chunkProgressFactor = 1 / chunkCount;
-                this.progress = 100.0 * ((chunkIndex - 1) / chunkCount) + chunkProgress * chunkProgressFactor;
+                this.progress.set(100.0 * ((chunkIndex - 1) / chunkCount) + chunkProgress * chunkProgressFactor);
             }
         } else {
-            this.progress = chunkProgress;
+            this.progress.set(chunkProgress);
         }
     }
 }

@@ -2,7 +2,7 @@
     <tool-bar
         [(path)]="path"
         [(linkedPath)]="linkedPath"
-        [fileStats]="directoryContent?.stats"
+        [fileStats]="directoryContent()?.stats"
         [selectedFile]="selectedFile"
         [(renameInProgress)]="renameInProgress"
         (fileSystemAction)="onFileSystemAction($event)"
@@ -14,8 +14,8 @@
     ></path-bar>
     <files-list-view *ngIf="viewType === ViewType.LIST_VIEW_TYPE"
         [(path)]="path"
-        [directoryContent]="directoryContent"
-        [directoryContentLoading]="directoryContentLoading"
+        [directoryContent]="directoryContent()"
+        [directoryContentLoading]="directoryContentLoading()"
         [(selectedFile)]="selectedFile"
         [(renameInProgress)]="renameInProgress"
         (fileSystemAction)="onFileSystemAction($event)"
@@ -24,8 +24,8 @@
     ></files-list-view>
     <files-icon-view *ngIf="viewType === ViewType.ICON_VIEW_TYPE"
         [(path)]="path"
-        [directoryContent]="directoryContent"
-        [directoryContentLoading]="directoryContentLoading"
+        [directoryContent]="directoryContent()"
+        [directoryContentLoading]="directoryContentLoading()"
         [(selectedFile)]="selectedFile"
         [(renameInProgress)]="renameInProgress"
         (fileSystemAction)="onFileSystemAction($event)"

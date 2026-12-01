@@ -13,6 +13,7 @@ import {
     templateUrl: './path-bar.component.html',
     styleUrls: ['./path-bar.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    standalone: false,
 })
 export class PathBarComponent {
 

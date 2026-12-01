@@ -1,6 +1,9 @@
 import {Pipe, PipeTransform} from '@angular/core';
 
-@Pipe({name: 'fileNameReducer'})
+@Pipe({
+    name: 'fileNameReducer',
+    standalone: false,
+})
 export class FileNameReducerPipe implements PipeTransform {
 
     public transform(fileName: string, maxLength: number): string {

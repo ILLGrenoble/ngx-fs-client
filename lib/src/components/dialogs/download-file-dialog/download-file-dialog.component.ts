@@ -6,6 +6,7 @@ import {FileStats} from "../../../models";
     selector: 'download-file-dialog',
     templateUrl: './download-file-dialog.component.html',
     styleUrls: ['./download-file-dialog.component.scss'],
+    standalone: false,
 })
 export class DownloadFileDialogComponent {
 

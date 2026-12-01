@@ -127,12 +127,16 @@ table th:hover .ngx-fs-files-list-view-table-resize-handle {
 }
 
 .ngx-fs-file-list-view-name-view {
+    font-size: 15px;
+    font-weight: 400;
+    color: #444;
 }
 
 .ngx-fs-file-list-view-name-edit {
     line-height: 24px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
+    color: #000;
     max-width: 100%;
     text-align: left;
     word-wrap: break-word;

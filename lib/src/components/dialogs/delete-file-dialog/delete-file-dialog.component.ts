@@ -6,6 +6,7 @@ import {FileStats} from "../../../models";
     selector: 'delete-file-dialog',
     templateUrl: './delete-file-dialog.component.html',
     styleUrls: ['./delete-file-dialog.component.scss'],
+    standalone: false,
 })
 export class DeleteFileDialogComponent {
 
